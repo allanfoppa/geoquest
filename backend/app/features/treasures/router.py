@@ -22,5 +22,5 @@ def post_treasure(payload: TreasureCreate, db: Session = Depends(get_db)):
 def hunt(payload: HuntRequest, db: Session = Depends(get_db)):
     result = service.hunt_nearest(db, payload.latitude, payload.longitude)
     if result is None:
-        raise HTTPException(status_code=404, detail="No treasures left to find")
+        raise HTTPException(status_code=404, detail="Não há mais tesouros disponíveis para caça.")
     return result
