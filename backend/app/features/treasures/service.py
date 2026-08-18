@@ -2,8 +2,8 @@ from geoalchemy2.functions import ST_Distance, ST_MakePoint, ST_SetSRID, ST_X, S
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Treasure
-from app.schemas import TreasureCreate, TreasureOut, HuntResult
+from app.features.treasures.models import Treasure
+from app.features.treasures.schemas import TreasureCreate, TreasureOut, HuntResult
 
 
 def _point(longitude: float, latitude: float):

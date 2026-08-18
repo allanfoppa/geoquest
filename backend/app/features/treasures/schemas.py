@@ -6,7 +6,6 @@ class TreasureCreate(BaseModel):
     biome: str = "forest"
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
-    language: str = "en"  # Optional, defaults to English
 
 
 class TreasureOut(BaseModel):

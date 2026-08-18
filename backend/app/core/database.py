@@ -2,7 +2,7 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# IN PRODUCTION, THIS **MUST** BE LOADED FROM A PROPER SETTINGS/ENV LAYER (PYDANTIC-SETTINGS).
+# In production, load this from a proper settings/env layer (pydantic-settings).
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql+psycopg://geoquest:geoquest@localhost:5432/geoquest",

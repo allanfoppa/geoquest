@@ -2,22 +2,13 @@ import os
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+
+from app.features.legend.schemas import LegendRequest, LegendResponse
 
 router = APIRouter(prefix="/legend", tags=["legend"])
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-
-
-class LegendRequest(BaseModel):
-    treasure_name: str
-    biome: str
-    language: str = "en"  # Optional, defaults to English
-
-
-class LegendResponse(BaseModel):
-    legend: str
 
 
 @router.post("/", response_model=LegendResponse)
@@ -26,7 +17,7 @@ async def generate_legend(payload: LegendRequest):
 
     This is a stand-in for the job posting's "AI/ML integration" bullet:
     a thin RESTful wrapper around a model call, decoupled from the map
-    and hunting logic above.
+    and hunting logic in the treasures feature.
     """
     if not ANTHROPIC_API_KEY:
         raise HTTPException(
@@ -37,7 +28,6 @@ async def generate_legend(payload: LegendRequest):
     prompt = (
         f"Write a two-sentence, playful treasure-hunt legend for a treasure "
         f"called '{payload.treasure_name}' hidden in a {payload.biome} biome."
-        f"The treasure-hunt legend should be in {payload.language}."
     )
 
     async with httpx.AsyncClient(timeout=20) as client:
