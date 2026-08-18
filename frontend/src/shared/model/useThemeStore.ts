@@ -8,7 +8,7 @@ interface ThemeStoreState {
   toggleTheme: () => void;
 }
 
-export const useThemeStore = create<ThemeStoreState>((set, get) => ({
+export const useThemeStore = create<ThemeStoreState>((set, _get) => ({
   result: null,
   error: null,
   attempts: 0,

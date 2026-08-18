@@ -14,7 +14,7 @@ interface HuntStoreState {
   clearError: () => void;
 }
 
-export const useHuntStore = create<HuntStoreState>((set, get) => ({
+export const useHuntStore = create<HuntStoreState>((set, _get) => ({
   result: null,
   error: null,
   attempts: 0,

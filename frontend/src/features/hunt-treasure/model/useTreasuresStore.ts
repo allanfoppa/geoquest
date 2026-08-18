@@ -7,7 +7,7 @@ interface TreasuresStoreState {
   treasures: Treasure[];
 }
 
-export const useTreasuresStore = create<TreasuresStoreState>((set, get) => ({
+export const useTreasuresStore = create<TreasuresStoreState>((set, _get) => ({
   treasures: [],
   error: null,
 
