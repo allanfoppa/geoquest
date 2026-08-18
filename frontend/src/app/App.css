@@ -1,0 +1,271 @@
+:root {
+  --color-bg: #1b1f24;
+  --color-panel: #262b32;
+  --color-panel-light: #333941;
+  --color-gold: #f4a825;
+  --color-coral: #e8604c;
+  --color-teal: #34c1b0;
+  --color-text: #f2ede2;
+  --color-text-dim: #a7adb5;
+
+  --font-display: "Fredoka", sans-serif;
+  --font-body: "Nunito", sans-serif;
+
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+
+/* Container principal */
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.map-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.leaflet-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Header & Layout dos Overlays */
+.map-header {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.map-header > * {
+  pointer-events: auto;
+}
+
+/* Bloco Central (Título + Tentativas/Achados empilhados) */
+.header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+  color: var(--color-gold);
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-light);
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--color-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.hud-pill .hud-emoji {
+  font-size: 1.1rem;
+}
+
+/* Canto Superior Direito (Botão de Tema) */
+.header-right {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.theme-toggle-btn {
+  padding: 0.5rem 1rem;
+  background-color: var(--color-panel);
+  color: var(--color-text);
+  border: 1px solid var(--color-panel-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--color-panel-light);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.98);
+}
+
+/* Card Flutuante de Status (Temperatura e Distância) */
+.status-float {
+  position: absolute;
+  top: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(38, 43, 50, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--color-panel-light);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.3s ease, background 0.3s ease;
+  max-width: calc(100% - 32px);
+}
+
+.status-float.freezing { border-color: #5b9bd5; }
+.status-float.cold { border-color: var(--color-teal); }
+.status-float.warm { border-color: var(--color-gold); }
+.status-float.hot { border-color: var(--color-coral); }
+.status-float.found {
+  border-color: var(--color-gold);
+  background: rgba(244, 168, 37, 0.15);
+  animation: pop 0.5s ease;
+}
+
+.status-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.status-distance {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-dim);
+}
+
+/* Dica no rodapé do mapa */
+.hint-text {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: rgba(38, 43, 50, 0.85);
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-panel-light);
+  font-size: 0.85rem;
+  color: var(--color-text-dim);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Banner de Erro */
+.error-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  background: var(--color-coral);
+  color: white;
+  font-family: var(--font-display);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Animações e Marcadores */
+@keyframes pop {
+  0% { transform: translateX(-50%) scale(0.9); }
+  50% { transform: translateX(-50%) scale(1.06); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+.treasure-marker {
+  font-size: 2rem;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+  animation: bounce 0.6s ease;
+}
+
+@keyframes bounce {
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Estilização dos Controles do Leaflet */
+.leaflet-control-zoom {
+  border: none !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--color-panel) !important;
+  color: var(--color-text) !important;
+  border-color: var(--color-panel-light) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--color-panel-light) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(38, 43, 50, 0.8) !important;
+  color: var(--color-text-dim) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-text-dim) !important;
+}

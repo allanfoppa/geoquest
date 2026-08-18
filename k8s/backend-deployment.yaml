@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geoquest-backend
+  labels:
+    app: geoquest-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: geoquest-backend
+  template:
+    metadata:
+      labels:
+        app: geoquest-backend
+    spec:
+      containers:
+        - name: geoquest-backend
+          image: geoquest-backend:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: geoquest-db-secret
+                  key: database-url
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: geoquest-backend
+spec:
+  selector:
+    app: geoquest-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP

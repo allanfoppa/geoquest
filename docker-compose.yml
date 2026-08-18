@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    container_name: geoquest-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: geoquest
+      POSTGRES_PASSWORD: geoquest
+      POSTGRES_DB: geoquest
+    ports:
+      - "5432:5432"
+    volumes:
+      - geoquest_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geoquest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: geoquest-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://geoquest:geoquest@db:5432/geoquest
+      # Optional: setting this value enable the AI "treasure legend" endpoint
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend/app:/app/app
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: geoquest-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    # TODO: I'm with a hot reload issue, so restarting manually for now.
+    volumes:
+      - ./frontend/src:/app/src
+
+volumes:
+  geoquest_db_data:
