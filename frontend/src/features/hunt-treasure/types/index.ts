@@ -12,6 +12,7 @@ export interface HuntResult {
   name: string;
   distance_meters: number;
   temperature: "freezing" | "cold" | "warm" | "hot" | "found!";
+  detail: string;
 }
 
 export interface LatLng {

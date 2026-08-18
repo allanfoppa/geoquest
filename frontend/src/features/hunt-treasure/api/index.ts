@@ -7,9 +7,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json" },
     ...init,
   });
-  if (!response.ok) {
-    throw new Error(`Request to ${path} failed: ${response.status}`);
-  }
+
   return response.json() as Promise<T>;
 }
 

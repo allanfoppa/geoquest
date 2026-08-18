@@ -37,7 +37,7 @@ export const useHuntStore = create<HuntStoreState>((set, get) => ({
         treasuresFound: hunt.temperature === "found!" ? state.treasuresFound + 1 : state.treasuresFound,
       }));
     } catch {
-      set({ error: "Não consegui buscar o tesouro — confira se o backend está rodando." });
+      set({ error: "Não consegui buscar o tesouro... tente novamente mais tarde" });
     }
   },
 }));

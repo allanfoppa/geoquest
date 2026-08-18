@@ -10,6 +10,7 @@ import { ThemeToggle } from "../../../shared/components/ThemeToggle";
 import { useThemeStore } from "../../../shared/model/useThemeStore";
 import { Title } from "./Title";
 import { formatDistance } from "../utils/formatters";
+import { useTreasuresStore } from "../model/useTreasuresStore";
 
 const treasureIcon = L.divIcon({
   html: '<div class="treasure-marker">🧭</div>',
@@ -19,10 +20,13 @@ const treasureIcon = L.divIcon({
 });
 
 function ClickListener() {
+  const hasTreasures = useTreasuresStore((state) => state.treasures.length > 0);
   const handleGuess = useHuntStore((state) => state.handleGuess);
 
   useMapEvents({
     click(event) {
+      if (!hasTreasures) return; // Prevent guessing if there are no treasures available
+
       const position: LatLng = { latitude: event.latlng.lat, longitude: event.latlng.lng };
       handleGuess(position);
     },
