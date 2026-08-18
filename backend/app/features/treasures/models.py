@@ -2,7 +2,7 @@ from geoalchemy2 import Geography
 from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.orm import Mapped
 
-from app.core.database import Base
+from app.infrastrucure.database import Base
 
 
 class Treasure(Base):

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
+from app.infrastrucure.database import get_db
 from app.features.treasures import service
 from app.features.treasures.schemas import HuntRequest, HuntResult, TreasureCreate, TreasureOut
 

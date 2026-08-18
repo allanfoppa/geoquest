@@ -1,52 +1,39 @@
 import os
-
-import httpx
+from typing import Dict, Type
 from fastapi import APIRouter, HTTPException
 
 from app.features.legend.schemas import LegendRequest, LegendResponse
+from app.shared.services.llm.base import LLMStrategy
+from app.shared.services.llm.strategies.anthropic import AnthropicStrategy
+from app.shared.services.llm.strategies.gemini import GeminiStrategy
 
 router = APIRouter(prefix="/legend", tags=["legend"])
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
+STRATEGIES: Dict[str, Type[LLMStrategy]] = {
+    "anthropic": AnthropicStrategy,
+    "gemini": GeminiStrategy,
+}
 
 
 @router.post("/", response_model=LegendResponse)
 async def generate_legend(payload: LegendRequest):
-    """Generate a short flavor-text legend for a treasure using an LLM.
+    """Generate a short flavor-text legend for a treasure using the active LLM strategy."""
+    provider = os.getenv("LLM_PROVIDER", "gemini").lower()
+    strategy_class = STRATEGIES.get(provider)
 
-    This is a stand-in for the job posting's "AI/ML integration" bullet:
-    a thin RESTful wrapper around a model call, decoupled from the map
-    and hunting logic in the treasures feature.
-    """
-    if not ANTHROPIC_API_KEY:
+    if not strategy_class:
         raise HTTPException(
-            status_code=503,
-            detail="ANTHROPIC_API_KEY not configured — set it to enable this endpoint",
+            status_code=500,
+            detail=f"Unsupported LLM provider: '{provider}'",
         )
+
+    strategy: LLMStrategy = strategy_class()
 
     prompt = (
         f"Write a two-sentence, playful treasure-hunt legend for a treasure "
         f"called '{payload.treasure_name}' hidden in a {payload.biome} biome."
     )
 
-    async with httpx.AsyncClient(timeout=20) as client:
-        response = await client.post(
-            ANTHROPIC_URL,
-            headers={
-                "x-api-key": ANTHROPIC_API_KEY,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            json={
-                "model": "claude-sonnet-4-6",
-                "max_tokens": 200,
-                "messages": [{"role": "user", "content": prompt}],
-            },
-        )
-    response.raise_for_status()
-    data = response.json()
-    legend_text = "".join(
-        block.get("text", "") for block in data.get("content", []) if block.get("type") == "text"
-    )
-    return LegendResponse(legend=legend_text.strip())
+    legend_text = await strategy.generate_text(prompt)
+
+    return LegendResponse(legend=legend_text)

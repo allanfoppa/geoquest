@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.core.database import Base, engine
+from app.infrastrucure.database import Base, engine
 from app.features.legend.router import router as legend_router
 from app.features.treasures.router import router as treasures_router
 
